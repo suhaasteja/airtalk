@@ -211,7 +211,7 @@ final class DualLID: ObservableObject {
     }
 
     /// Stage 2: translate on-device, then speak into the listener's ear only —
-    /// Portuguese speech → English in the LEFT ear (tenant), English speech → Portuguese in the RIGHT ear (landlord).
+    /// Portuguese speech → English in the LEFT ear (the English speaker), English speech → Portuguese in the RIGHT ear (the Portuguese speaker).
     private func translateAndPlay(_ u: LIDUtterance, pauseDetectedAt t0: Date, speechSeconds: Double) async {
         // Echo guard: without earbuds, our own TTS comes out of the phone and is heard by the mic.
         let speechStartedAt = t0.addingTimeInterval(-endSilence - speechSeconds)

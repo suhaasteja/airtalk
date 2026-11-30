@@ -44,11 +44,11 @@ captions on screen; translated speech panned to the listener's ear.
 - [ ] Voice clarity: download Enhanced/Premium Samantha + Luciana voices
 
 ## Phase 3 — MVP app
-- [x] Live captions UI (both languages, large text, landlord-facing side, flipped)
+- [x] Live captions UI (both languages, large text, the other person's half flipped to face them)
 - [x] Ear assignment setting (who wears Left vs Right)
 - [x] Echo guard: without earbuds, utterances heard while the phone speaks are ignored
 - [x] Turn-taking fallback: hold-to-talk button per person
-- [ ] Real conversation test with landlord; note failures
+- [ ] Real conversation test with my landlord (the conversation that inspired the app); note failures
 
 ## Phase 4 — Polish (later)
 - [ ] Keep running with screen locked

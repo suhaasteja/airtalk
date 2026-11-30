@@ -1,0 +1,73 @@
+# macOS runners bill at 10x Linux minutes on private repos: the AirTalkCore unit tests run on
+# every push (about a minute), the app builds only on PRs / manual dispatch.
+# AirTalkCore needs the macOS 26 SDK (SpeechAnalyzer), hence the macos-26 image.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Guard against Gemini-style keys (AQ. / AIza)
+        run: |
+          if git grep -nE 'AQ\.[A-Za-z0-9_-]{30,}|AIza[0-9A-Za-z_-]{35}' -- . ':!*.example*'; then
+            echo "::error::Possible API key committed"; exit 1
+          fi
+
+  core-tests:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] && sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - name: swift test (AirTalkCore)
+        run: swift test --package-path Packages/AirTalkCore
+
+  build:
+    if: github.event_name != 'push'
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        project: [AirTalk, AudioLab]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] && sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - name: Install xcodegen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: ${{ matrix.project }}
+        run: xcodegen generate
+      - name: Build for simulator (no signing)
+        working-directory: ${{ matrix.project }}
+        run: |
+          xcodebuild build \
+            -project ${{ matrix.project }}.xcodeproj \
+            -scheme ${{ matrix.project }} \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify || exit ${PIPESTATUS[0]}

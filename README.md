@@ -2,6 +2,16 @@
 
 > One AirPod each, one conversation.
 
+<p align="center"><img src="docs/media/airtalk-demo.svg" alt="Animated illustration: one person says a sentence in English, the other hears it in Portuguese in their own AirPod, and the reply comes back in English" width="100%"></p>
+
+## Why
+
+I rent from a landlord who speaks Brazilian Portuguese; I speak English. Translation apps made us pass a phone back and forth and wait for it to talk, which turns a quick chat about a leaking sink into a slow, awkward exchange. Apple's own Live Translation needs both people to wear their own AirPods, and dedicated translation earbuds are one more gadget to buy and carry.
+
+AirTalk uses what's already in my pocket: I hand over one AirPod, and we just talk. Each of us hears the other in our own language, in our own ear, about a second after they finish a sentence.
+
+## What it is
+
 AirTalk is an iPhone app for in-person conversations between two people who speak different languages (default: English and Brazilian Portuguese, pt-BR). Each person wears one AirPod from a shared pair. The iPhone's built-in microphone hears both people. Each person hears a spoken translation of the other person in their own ear, and the screen shows captions for both sides. Everything runs on the iPhone: no account, no API key, no network needed once the language models are downloaded.
 
 ## How it works
