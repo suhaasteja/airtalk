@@ -1,0 +1,61 @@
+# ---- Secrets (never commit; old Cloud-mode keys may still sit in .env / Secrets.xcconfig locally) ----
+.env
+.env.*
+AirTalk/Secrets.xcconfig
+**/Secrets.xcconfig
+Signing.local.xcconfig
+*.p8
+*.p12
+*.mobileprovision
+
+# ---- Build output ----
+AudioLab/build/
+AirTalk/build/
+*/build/
+build/
+DerivedData/
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.xcarchive
+
+# ---- Xcode user state ----
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+**/*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+
+# ---- Swift Package Manager ----
+.build/
+.swiftpm/
+/Packages/*/Packages/
+
+# ---- Test lab audio / stress output ----
+
+tools/stress_out/
+tools/stress_cache/
+*.wav
+*.caf
+*.m4a
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---- macOS / editors ----
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.vscode/
+.idea/
+*.swp
+
+# ---- Apple documentation excerpts (© Apple): local reference only, never published ----
+docs/apple/
+Packages/*/.build/

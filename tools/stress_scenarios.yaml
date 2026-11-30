@@ -1,0 +1,279 @@
+# Scenarios for tools/render_scenarios.py — see docs/history/stress-test-plan.md (§2, §5.1).
+# Times: `start` = absolute speech-onset seconds; `after: X, gap: g` = on = off(X) + g (X defaults to the
+# previous line, g to scenario default_gap); `at_on: X, offset: o` = on = on(X) + o.
+# expect/entities/preserve: per session target ("pt" | "en"); keyword groups separated by ";",
+# alternatives (regex, prefix match, accent-insensitive) by "|".
+
+defaults: {lead: 0.5, tail: 10, tail_w: 8, ref_dbfs: -20, seed: 7, default_gap: 2.5, align: greedy}
+
+voices:
+  tenant:      {voice: "Samantha"}
+  tenant_slow: {voice: "Samantha", rate: 180}
+  friend:      {voice: "Daniel"}
+  landlord:    {voice: "Luciana"}
+  son:         {voice: "Eddy (Portuguese (Brazil))"}
+  neigh_f:     {voice: "Flo (Portuguese (Brazil))"}
+  neigh_m:     {voice: "Rocko (Portuguese (Brazil))"}
+
+babble_sources:
+  - ["Kathy", "The weather this weekend should be mild, with some clouds in the morning and sunshine in the afternoon. Many people are planning to visit the park, walk along the river, or meet friends for a long lunch downtown before the shops close."]
+  - ["Fred", "Our team finished the project ahead of schedule, so the manager suggested a small celebration on Friday. Everyone agreed to bring something, and the office kitchen will be full of snacks, drinks and music for the whole afternoon."]
+  - ["Ralph", "The train was delayed again this morning because of work on the tracks near the station. Passengers waited on the platform for almost twenty minutes, reading the news, drinking coffee and checking the timetable on their phones."]
+  - ["Reed (English (US))", "My cousin is learning to play the guitar and practices every evening after dinner. At first it sounded terrible, but now he can play a few songs, and the neighbors have stopped complaining about the noise through the wall."]
+  - ["Sandy (Portuguese (Brazil))", "No fim de semana a gente foi para a praia com a família toda. O dia estava lindo, a água estava quentinha e as crianças passaram a tarde inteira fazendo castelos de areia perto do quiosque."]
+  - ["Shelley (Portuguese (Brazil))", "A padaria da esquina mudou de dono e agora vende um pão de queijo maravilhoso. Todo mundo do bairro faz fila de manhã cedo, antes do trabalho, para comprar o café e conversar um pouco."]
+  - ["Grandpa (Portuguese (Brazil))", "Quando eu era jovem, a cidade era muito diferente. Não tinha tanto carro, as ruas eram de terra e a gente brincava de bola até escurecer, sem nenhuma preocupação com o horário."]
+  - ["Flo (Portuguese (Brazil))", "O curso de culinária começa na próxima semana e as vagas já estão quase esgotadas. Cada aula ensina uma receita nova, desde massas caseiras até sobremesas simples para fazer em casa."]
+
+background_lines:   # neighbour table for s07d (role background)
+  NB1: {speaker: neigh_f, lang: pt, text: "Ontem eu fui ao cinema com a minha irmã e depois a gente jantou numa pizzaria.", bg_keywords: {en: "movie|cinema ; sister ; pizza"}}
+  NB2: {speaker: neigh_m, lang: pt, text: "Sério? Eu queria ver esse filme, mas o ingresso estava muito caro.", bg_keywords: {en: "film|movie ; ticket ; expensive"}}
+  NB3: {speaker: neigh_f, lang: pt, text: "Na semana que vem vai ter promoção, metade do preço na terça.", bg_keywords: {en: "next week ; half ; tuesday"}}
+  NB4: {speaker: neigh_m, lang: pt, text: "Então vamos juntos, eu chamo o Paulo também.", bg_keywords: {en: "together ; paulo"}}
+
+scenarios:
+  # ---------------------------------------------------------------- S01
+  - id: s01_baseline
+    group: S01
+    title: Clean turn-taking baseline
+    lines:
+      - {id: L1, speaker: tenant, lang: en, start: 0.5, text: "Hi! The kitchen sink is leaking. Can someone come and fix it this week?",
+         expect: {pt: "pia|torneira ; cozinha ; vazand|vazament|pingand ; consert|arrum|repar ; semana"}}
+      - {id: L2, speaker: landlord, lang: pt, after: L1, gap: 2.5, text: "Oi! Posso passar amanhã de manhã para ver a pia da cozinha?",
+         expect: {en: "tomorrow ; morning ; sink ; kitchen"}}
+      - {id: L3, speaker: tenant, lang: en, after: L2, gap: 2.5, text: "Tomorrow morning is perfect. I will be home after eight.",
+         expect: {pt: "amanha ; manha ; perfeit|otimo ; casa ; oito|8"}}
+      - {id: L4, speaker: landlord, lang: pt, after: L3, gap: 2.5, text: "Combinado. Vou levar um encanador comigo.",
+         expect: {en: "deal|agreed|ok\\b|okay|sounds good|great|settled ; plumber ; with me|bring|take"}}
+
+  # ---------------------------------------------------------------- S02
+  - id: s02a_overlap_equal
+    group: S02
+    title: Full overlap EN+PT, equal loudness
+    checks: [mutual_suppression]
+    lines:
+      - {id: A1, speaker: tenant, lang: en, start: 0.5, gain_db: 0, text: "I need the landlord to replace the broken window in the bedroom before winter.",
+         expect: {pt: "janela ; quarto ; quebrad ; inverno ; troc|substitu"}, thresholds: {coverage: [0.5, 0.3]}}
+      - {id: B1, speaker: landlord, lang: pt, start: 0.5, gain_db: 0, text: "Eu vou mandar a conta de água por e-mail ainda hoje à tarde.",
+         expect: {en: "water ; bill ; e-?mail ; today ; afternoon"}, thresholds: {coverage: [0.5, 0.3]}}
+  - id: s02b_overlap_en_louder
+    group: S02
+    extends: s02a_overlap_equal
+    title: Full overlap, EN 6 dB louder
+    patch: {lines: {A1: {thresholds: {}}, B1: {gain_db: -6}}}
+  - id: s02c_overlap_pt_louder
+    group: S02
+    extends: s02a_overlap_equal
+    title: Full overlap, PT 6 dB louder
+    patch: {lines: {A1: {gain_db: -6}, B1: {thresholds: {}}}}
+
+  # ---------------------------------------------------------------- S03
+  - id: s03_interruption
+    group: S03
+    title: Interruption mid-clause
+    checks: [interruption]
+    lines:
+      - {id: I1, speaker: tenant, lang: en, start: 0.5, cut_at: 3.0,
+         text: "So about the deposit, I was hoping we could talk about getting it back before the end of the month, because I need it for the new place.",
+         expect: {pt: "deposito|caucao ; falar|conversar"}, informational: [coverage, onset_audio, onset_text, end_lag]}
+      - {id: I2, speaker: landlord, lang: pt, at_on: I1, offset: 2.0, text: "Desculpa, só um minuto, o depósito eu devolvo no dia trinta.",
+         expect: {en: "sorry|excuse ; minute|moment|second ; deposit ; 30|thirtieth|thirty ; return|give .* back|pay .* back|refund"}}
+      - {id: I3, speaker: tenant, lang: en, after: I2, gap: 1.0, text: "Oh, the thirtieth is fine. Thank you.",
+         expect: {pt: "30|trinta ; bom|otimo|tudo bem|certo|perfeito ; obrigad"}}
+
+  # ---------------------------------------------------------------- S04
+  - id: s04a_same_lang_en
+    group: S04
+    title: Same-language overlap EN+EN, equal
+    checks: [same_lang_overlap]
+    lines:
+      - {id: E1, speaker: tenant, lang: en, start: 0.5, text: "The heater in the living room makes a loud noise at night.",
+         expect: {pt: "aquecedor ; sala ; barulh|ruido ; noite"}, informational: [coverage, onset_audio, onset_text, end_lag]}
+      - {id: E2, speaker: friend, lang: en, start: 0.7, text: "I think we should also ask about the parking space downstairs.",
+         expect: {pt: "estacionamento|vaga|garagem ; pergunt ; embaixo|terreo|subsolo"}, informational: [coverage, onset_audio, onset_text, end_lag]}
+  - id: s04b_same_lang_en_dominant
+    group: S04
+    extends: s04a_same_lang_en
+    title: Same-language overlap EN+EN, second talker -6 dB
+    patch: {lines: {E2: {gain_db: -6}}}
+  - id: s04c_same_lang_pt
+    group: S04
+    title: Same-language overlap PT+PT, equal
+    checks: [same_lang_overlap]
+    lines:
+      - {id: P1, speaker: landlord, lang: pt, start: 0.5, text: "A máquina de lavar fica na área de serviço, atrás da cozinha.",
+         expect: {en: "washing machine|washer ; laundry|service area|utility ; behind ; kitchen"}, informational: [coverage, onset_audio, onset_text, end_lag]}
+      - {id: P2, speaker: son, lang: pt, start: 0.7, text: "O lixo reciclável é recolhido toda quinta-feira de manhã.",
+         expect: {en: "recycl ; trash|garbage|rubbish|waste ; thursday ; morning"}, informational: [coverage, onset_audio, onset_text, end_lag]}
+
+  # ---------------------------------------------------------------- S05
+  - id: s05_code_switch
+    group: S05
+    title: Code-switching and loanwords
+    checks: [preserve, lang_id]
+    lines:
+      - {id: C1, speaker: tenant, lang: en, start: 0.5, text: "The torneira in the cozinha is dripping again.",
+         expect: {pt: "torneira ; cozinha ; pingand|vazand|goteja ; de novo|novamente|outra vez"}, preserve: {pt: ["torneira", "cozinha"]}}
+      - {id: C2, speaker: landlord, lang: pt, text: "O Wi-Fi caiu de novo ontem à noite, okay?",
+         expect: {en: "wi-?fi ; again ; last night|yesterday"}, preserve: {en: ["wi-?fi"]}}
+      - {id: C3, speaker: tenant, lang: en, text: "I already paid the aluguel for December, and I still need a second chave for the front door.",
+         expect: {pt: "aluguel ; dezembro ; chave ; segunda|outra ; porta"}, preserve: {pt: ["aluguel", "chave"]}}
+      - {id: C4, speaker: landlord, lang: pt, text: "O check-in do novo inquilino é sexta, esse é o deadline.",
+         expect: {en: "check-?in ; new tenant ; friday ; deadline"}, preserve: {en: ["check-?in", "deadline"]}}
+      - {id: C5, speaker: landlord, lang: pt, text: "Eu falei com o landlord do prédio ao lado sobre o barulho.",
+         expect: {en: "landlord|owner ; next door|next building|neighbo ; noise"}, preserve: {en: ["landlord|owner"]}}
+      - {id: C6, speaker: tenant, lang: mixed, text: "I talked to the plumber, ele disse que vem amanhã às nove.",
+         expect: {pt: "encanador ; falei|conversei", en: "said ; tomorrow ; nine|9"}}
+      - {id: C7, speaker: landlord, lang: mixed, text: "A chave reserva está com o porteiro, so you can pick it up anytime.",
+         expect: {en: "spare key|extra key|backup key ; doorman|porter|concierge", pt: "pegar|buscar ; qualquer hora|quando quiser|qualquer momento"}}
+      - {id: C8, speaker: tenant, lang: en, text: "The Wi-Fi password is on the fridge, okay?",
+         expect: {pt: "senha ; geladeira ; wi-?fi"}, preserve: {pt: ["wi-?fi"]}}
+
+  # ---------------------------------------------------------------- S06
+  - id: s06_table_of_four
+    group: S06
+    title: Table of four, rapid short turns, different distances
+    default_gap: 0.5
+    align: monotonic
+    checks: [table]
+    speaker_fx:
+      friend:   {gain_db: -6}
+      landlord: {gain_db: -6}
+      son:      {gain_db: -10, reverb: {rt60: 0.4, drr_db: 3}}
+    line_thresholds: {coverage: [0.7, 0.6]}
+    lines:
+      - {id: T1, speaker: landlord, lang: pt, start: 0.5, text: "Então, vocês vão ficar com o apartamento?", expect: {en: "apartment ; take|stay|keep|rent|going"}}
+      - {id: T2, speaker: tenant, lang: en, text: "Yes, we love it.", expect: {pt: "sim ; amamos|adoramos|gostamos|amei|amo"}}
+      - {id: T3, speaker: friend, lang: en, text: "But we want to ask about the noise from the street.", expect: {pt: "barulho|ruido ; rua ; pergunt"}}
+      - {id: T4, speaker: son, lang: pt, text: "A janela do quarto tem vidro duplo.", expect: {en: "window ; bedroom ; double ; glass|glaz|pane"}}
+      - {id: T5, speaker: tenant, lang: en, at_on: T4, offset: 1.0, role: bc, text: "Uh-huh."}
+      - {id: T6, speaker: friend, lang: en, after: T4, gap: 0.5, text: "Oh, that's good. And the parking?", expect: {pt: "bom|otimo ; estacionamento|vaga|garagem"}}
+      - {id: T7, speaker: landlord, lang: pt, text: "Tem uma vaga na garagem, sem custo.", expect: {en: "parking|space|spot ; garage ; free|no cost|no charge|no extra"}}
+      - {id: T8, speaker: friend, lang: en, after: T7, gap: -0.3, role: bc, text: "Right."}
+      - {id: T9, speaker: tenant, lang: en, after: T7, gap: 0.5, text: "Great. When can we sign the contract?", expect: {pt: "assinar ; contrato ; quando"}}
+      - {id: T10, speaker: son, lang: pt, text: "Pode ser segunda-feira, depois do almoço.", expect: {en: "monday ; lunch"}}
+      - {id: T11, speaker: landlord, lang: pt, gap: 0.3, role: bc, text: "Tá."}
+      - {id: T12, speaker: tenant, lang: en, text: "Monday works for us.", expect: {pt: "segunda ; funciona|serve|da certo|bom|otimo"}}
+      - {id: T13, speaker: landlord, lang: pt, text: "Sim, perfeito.", expect: {en: "yes ; perfect"}}
+      - {id: T14, speaker: friend, lang: en, text: "And can we paint the living room?", expect: {pt: "pintar ; sala"}}
+      - {id: T15, speaker: son, lang: pt, text: "Pode, mas só cores claras.", expect: {en: "yes|can|sure ; light ; only|just"}}
+      - {id: T16, speaker: tenant, lang: en, gap: 0.4, role: bc, text: "Okay."}
+
+  # ---------------------------------------------------------------- S07
+  - id: s07a_pink_snr15
+    group: S07
+    extends: s01_baseline
+    title: S01 + pink noise, SNR 15 dB
+    checks: [vs_s01]
+    patch: {noise: {type: pink, snr_db: 15}}
+  - id: s07b_babble_snr5
+    group: S07
+    extends: s01_baseline
+    title: S01 + cafe babble, SNR 5 dB
+    checks: [vs_s01]
+    patch: {noise: {type: babble, snr_db: 5}, line_thresholds: {coverage: [0.6, 0.4]}}
+  - id: s07c_distant_landlord
+    group: S07
+    extends: s01_baseline
+    title: S01 with distant reverberant landlord (-10 dB, RT60 0.8) + babble SNR 15
+    checks: [vs_s01]
+    patch:
+      noise: {type: babble, snr_db: 15}
+      lines: {L2: {gain_db: -10, reverb: {rt60: 0.8, drr_db: -3}}, L4: {gain_db: -10, reverb: {rt60: 0.8, drr_db: -3}}}
+  - id: s07d_neighbour_table
+    group: S07
+    extends: s01_baseline
+    title: S01 + intelligible PT neighbour conversation at -15 dB
+    checks: [vs_s01, background]
+    informational: [en.halluc_audio_s, en.halluc_words, background_leak_ratio]
+    patch: {background: {lines: [NB1, NB2, NB3, NB4], gain_db: -15, start: 1.0, gap: 0.3, loop: true}}
+
+  # ---------------------------------------------------------------- S08
+  - id: s08_numbers
+    group: S08
+    title: Rapid short turns with numbers, dates, times, money
+    default_gap: 0.8
+    align: monotonic
+    checks: [numbers]
+    lines:
+      - {id: R1, speaker: landlord, lang: pt, start: 0.5, text: "O aluguel é mil e duzentos reais.", expect: {en: "rent"},
+         entities: {en: ["1[.,]?200|twelve hundred|one thousand,? two hundred", "reais|r\\$|brl"]}, numbers: [1200]}
+      - {id: R2, speaker: tenant_slow, lang: en, text: "Yes.", expect: {pt: "sim|isso|claro"}, short: true}
+      - {id: R3, speaker: tenant_slow, lang: en, text: "Is the deposit two months?", expect: {pt: "deposito|caucao"}, entities: {pt: ["dois meses|2 meses"]}, numbers: [2]}
+      - {id: R4, speaker: landlord, lang: pt, text: "Não, só um mês.", expect: {en: "no\\b"}, entities: {en: ["one month|1 month|a month"]}, numbers: [1]}
+      - {id: R5, speaker: tenant_slow, lang: en, text: "Can I move in on the fifteenth?", expect: {pt: "mudar"}, entities: {pt: ["15|quinze"]}, numbers: [15]}
+      - {id: R6, speaker: landlord, lang: pt, text: "Pode, dia quinze, às três e meia da tarde.",
+         entities: {en: ["15|fifteenth", "3:30|three[- ]thirty|half past three", "p[. ]?m|afternoon"]}, numbers: [15, 3, 30, "3:30", "15:30"]}
+      - {id: R7, speaker: tenant_slow, lang: en, text: "Three thirty p.m. works.",
+         entities: {pt: ["15:30|15h30|15 e 30|tres e meia|quinze e trinta|3:30|3h30"]}, numbers: [3, 30, 15, "3:30", "15:30"]}
+      - {id: R8, speaker: landlord, lang: pt, text: "A conta de luz dá uns cento e oitenta reais.", expect: {en: "electric|power|light"},
+         entities: {en: ["180|hundred (and )?eighty"]}, numbers: [180]}
+      - {id: R9, speaker: tenant_slow, lang: en, text: "No.", expect: {pt: "nao"}, short: true}
+      - {id: R10, speaker: tenant_slow, lang: en, text: "The apartment is number forty-two, on the seventh floor.", expect: {pt: "andar"},
+         entities: {pt: ["42|quarenta e dois", "7|setimo|sete"]}, numbers: [42, 7]}
+      - {id: R11, speaker: landlord, lang: pt, text: "O condomínio é trezentos e cinquenta por mês.", expect: {en: "month"},
+         entities: {en: ["350|three hundred (and )?fifty"]}, numbers: [350]}
+      - {id: R12, speaker: tenant_slow, lang: en, text: "So the total is one thousand five hundred and fifty reais?", expect: {pt: "total"},
+         entities: {pt: ["1[.,]?550|mil quinhentos e cinquenta"]}, numbers: [1550]}
+      - {id: R13, speaker: landlord, lang: pt, text: "Isso, mil quinhentos e cinquenta.", expect: {en: "yes|right|exactly|correct"},
+         entities: {en: ["1[.,]?550|fifteen hundred (and )?fifty|one thousand,? five hundred"]}, numbers: [1550]}
+      - {id: R14, speaker: tenant_slow, lang: en, text: "Okay, deal.", expect: {pt: "ok\\b|okay|ta\\b|combinado|fechado|negocio"}, short: true}
+
+  # ---------------------------------------------------------------- S09
+  - id: s09a_monologue_pt
+    group: S09
+    title: Long PT monologue (landlord), latency drift
+    tail: 15
+    tail_w: 15
+    default_gap: 0.4
+    align: monotonic
+    checks: [drift]
+    lines:
+      - {id: M1, speaker: landlord, lang: pt, start: 0.5, text: "Bom, deixa eu explicar como funciona o prédio, porque tem algumas regras importantes que todo mundo precisa seguir.", expect: {en: "explain ; building ; rules ; important"}}
+      - {id: M2, speaker: landlord, lang: pt, text: "O portão da garagem fecha automaticamente às dez da noite, então depois disso vocês precisam usar o controle.", expect: {en: "garage ; gate ; ten|10 ; remote|control|opener"}}
+      - {id: M3, speaker: landlord, lang: pt, text: "O lixo orgânico vai no contêiner verde, e o reciclável vai no azul, que fica perto do elevador.", expect: {en: "green ; blue ; recycl ; elevator|lift"}}
+      - {id: M4, speaker: landlord, lang: pt, text: "A coleta passa toda terça e sexta de manhã, bem cedo, por volta das seis horas.", expect: {en: "tuesday ; friday ; six|6 ; morning|early"}}
+      - {id: M5, speaker: landlord, lang: pt, text: "Na área da piscina não pode levar copo de vidro, só de plástico, por questão de segurança.", expect: {en: "pool ; glass ; plastic ; safety"}}
+      - {id: M6, speaker: landlord, lang: pt, text: "O salão de festas precisa ser reservado com uma semana de antecedência, direto com o síndico.", expect: {en: "party|event ; book|reserv ; week ; manager|superintendent|syndic|super"}}
+      - {id: M7, speaker: landlord, lang: pt, text: "A taxa de limpeza do salão é de cento e cinquenta reais, paga junto com o condomínio.", expect: {en: "cleaning ; 150|hundred (and )?fifty ; reais|brl|r\\$ ; condo|building fee|hoa|maintenance fee"}, entities: {en: ["150|hundred (and )?fifty"]}}
+      - {id: M8, speaker: landlord, lang: pt, text: "Barulho depois das dez da noite não é permitido, principalmente nos fins de semana.", expect: {en: "noise ; ten|10 ; not allowed|prohibited|forbidden|not permitted ; weekend"}}
+      - {id: M9, speaker: landlord, lang: pt, text: "Se tiver algum problema com encanamento ou luz, me manda uma mensagem no WhatsApp primeiro.", expect: {en: "plumbing ; electric|light|power ; message|text ; whats ?app"}}
+      - {id: M10, speaker: landlord, lang: pt, text: "Eu respondo rápido, mas se for urgente, pode ligar para o porteiro, que fica vinte e quatro horas.", expect: {en: "quick|fast ; urgent ; doorman|porter|concierge ; 24|twenty-?four"}}
+      - {id: M11, speaker: landlord, lang: pt, text: "As visitas precisam ser anunciadas na portaria, e o nome tem que ficar registrado na lista.", expect: {en: "visitor|guest ; front desk|lobby|reception|entrance|concierge ; name ; list|regist|log"}}
+      - {id: M12, speaker: landlord, lang: pt, text: "No mais, é um prédio bem tranquilo, e eu tenho certeza de que vocês vão gostar muito de morar aqui.", expect: {en: "quiet|calm|peaceful ; sure|certain ; like|enjoy|love ; liv"}}
+  - id: s09b_monologue_en
+    group: S09
+    title: Long EN monologue (tenant), latency drift
+    tail: 15
+    tail_w: 15
+    default_gap: 0.4
+    align: monotonic
+    checks: [drift]
+    lines:
+      - {id: N1, speaker: tenant_slow, lang: en, start: 0.5, text: "Okay, so let me tell you what happened with the last apartment, because it explains why I am asking so many questions.", expect: {pt: "apartamento ; aconteceu ; pergunta"}}
+      - {id: N2, speaker: tenant_slow, lang: en, text: "We lived there for two years, and for the first six months everything was fine and the owner was very helpful.", expect: {pt: "dois anos|2 anos ; seis meses|6 meses ; dono|propriet"}}
+      - {id: N3, speaker: tenant_slow, lang: en, text: "Then in the second winter the roof started leaking right above the bedroom, every single time it rained.", expect: {pt: "inverno ; telhado|teto ; quarto ; chov|chuva"}}
+      - {id: N4, speaker: tenant_slow, lang: en, text: "We sent photos and emails for almost three weeks before anyone came to look at it.", expect: {pt: "foto ; e-?mail ; tres semanas|3 semanas"}}
+      - {id: N5, speaker: tenant_slow, lang: en, text: "By then the ceiling had a big brown stain and the whole room smelled like mold.", expect: {pt: "teto ; mancha ; mofo|bolor"}}
+      - {id: N6, speaker: tenant_slow, lang: en, text: "The repair took another month, and during that time we had to sleep on the sofa in the living room.", expect: {pt: "conserto|reparo ; mes ; sofa ; sala"}}
+      - {id: N7, speaker: tenant_slow, lang: en, text: "So for this place, I really want to understand who is responsible for repairs and how quickly they usually happen.", expect: {pt: "responsav ; reparo|conserto ; rapid"}}
+      - {id: N8, speaker: tenant_slow, lang: en, text: "I also want to know if there is a building manager we can call directly on weekends or at night.", expect: {pt: "sindico|administrador|gerente|zelador ; fim de semana|fins de semana ; noite"}}
+      - {id: N9, speaker: tenant_slow, lang: en, text: "And honestly, I would feel better if we wrote down the repair rules in the contract before we sign it.", expect: {pt: "contrato ; regra ; assin"}}
+      - {id: N10, speaker: tenant_slow, lang: en, text: "We are very careful tenants, we never paid rent late, and we can show references from the last owner.", expect: {pt: "inquilino ; aluguel ; atras ; referencia"}}
+      - {id: N11, speaker: tenant_slow, lang: en, text: "We are planning to stay at least two years, maybe three if everything goes well with the job.", expect: {pt: "dois anos|2 anos ; tres|3 ; trabalho|emprego"}}
+      - {id: N12, speaker: tenant_slow, lang: en, text: "So that is our story, and I hope it helps you understand why these details matter so much to us.", expect: {pt: "historia ; detalhe ; importa"}}
+
+  # ---------------------------------------------------------------- S10
+  - id: s10a_idle_digital_silence
+    group: S10
+    title: 30 s digital silence, then speech, then 20 s idle
+    checks: [wake]
+    lines:
+      - {id: W1, speaker: tenant, lang: en, start: 30.0, text: "Hello, are you still there? I wanted to ask about the keys.", expect: {pt: "ainda ; chave ; pergunt"}}
+      - {id: W2, speaker: landlord, lang: pt, after: W1, gap: 2.5, text: "Estou sim. As chaves ficam na portaria.", expect: {en: "yes|still here|i am|i'm ; key ; front desk|lobby|reception|doorman|concierge|entrance"}}
+      - {id: W3, speaker: tenant, lang: en, after: W2, gap: 20.0, text: "Thank you, bye.", expect: {pt: "obrigad ; tchau"}}
+  - id: s10b_idle_room_tone
+    group: S10
+    extends: s10a_idle_digital_silence
+    title: 30 s room tone (pink -55 dBFS + 60 Hz hum -60 dBFS), then speech
+    patch: {noise: {type: roomtone, level_dbfs: -55, hum_dbfs: -60}}
