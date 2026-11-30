@@ -11,7 +11,8 @@ struct AirTalkApp: App {
                 .environmentObject(interpreter)
                 .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
                 .task {
-                    // Used by tools/app_local_test.py to start a session unattended.
+                    #if DEBUG
+                    // Used by tools/app_local_test.py to start a session unattended (debug builds only).
                     let args = ProcessInfo.processInfo.arguments
                     if args.contains("-pttScript") { interpreter.pushToTalk = true }
                     if args.contains("-autoStart") { await interpreter.start() }
@@ -19,6 +20,7 @@ struct AirTalkApp: App {
                     if let i = args.firstIndex(of: "-pttScript"), i + 1 < args.count {
                         await interpreter.runPushToTalkScript(args[i + 1])
                     }
+                    #endif
                 }
         }
     }

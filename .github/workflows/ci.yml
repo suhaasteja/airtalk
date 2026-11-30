@@ -1,5 +1,5 @@
-# macOS runners bill at 10x Linux minutes on private repos: the AirTalkCore unit tests run on
-# every push (about a minute), the app builds only on PRs / manual dispatch.
+# Secret scan and AirTalkCore unit tests on every push and pull request. The app builds run on
+# pull requests, and on pushes too when the repo is public (macOS minutes cost 10x on private repos).
 # AirTalkCore needs the macOS 26 SDK (SpeechAnalyzer), hence the macos-26 image.
 name: CI
 
@@ -43,7 +43,7 @@ jobs:
         run: swift test --package-path Packages/AirTalkCore
 
   build:
-    if: github.event_name != 'push'
+    if: github.event_name != 'push' || !github.event.repository.private
     runs-on: macos-26
     timeout-minutes: 30
     strategy:

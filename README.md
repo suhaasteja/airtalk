@@ -31,7 +31,7 @@ About a second after you finish a sentence, the other person hears it in their l
 
 ## Private by design
 
-Everything happens on your iPhone. Your conversation is never sent to a server, there's no account to create, and once the languages are downloaded it works without internet.
+Everything happens on your iPhone. Your conversation is never sent to a server, there's no account to create, and once the languages are downloaded it works without internet. (Builds made for development also keep a diagnostic log of the conversation on the phone itself, to help fix problems; it never leaves the phone unless the developer copies it off.)
 
 ## What you need
 

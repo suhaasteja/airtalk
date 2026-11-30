@@ -39,7 +39,7 @@ Technical notes for people who want to build, test or change AirTalk. For what t
 | `tools/app_local_test.py`, `tools/device_lid_test.py` | Play those clips from the Mac into the iPhone mic and summarise what AirTalk / AudioLab did |
 | `tools/local_lid/run.sh` | Runs the on-device language-ID pipeline on the Mac over the same clips |
 | `docs/history/` | Design notes, reviews and test reports written along the way (they describe the code as it was then) |
-| `TASKS.md` | Phased task list and test log |
+| `ROADMAP.md` | What's planned next |
 
 ## Hardware tested
 
@@ -75,4 +75,4 @@ Test clips for the Mac-to-iPhone tools: `python3 tools/render_scenarios.py --run
 
 - **Now**: on-device only. Two people, one AirPod each, face-to-face captions, any supported language pair, ear-assignment setting, ear check, fix-a-mistake menu, hold-to-talk.
 - **History**: v0.1 used two Gemini Live translate sessions (a "Cloud" mode, with an API key embedded in the build and a cost meter). It was removed on 2026-11-29; the research and stress-test notes are in [`docs/history/`](history/).
-- **Next**: a real conversation test, better voices (Enhanced/Premium). See [`TASKS.md`](../TASKS.md).
+- **Next**: a real conversation test, better voices (Enhanced/Premium). See [`ROADMAP.md`](../ROADMAP.md); the build log is [`history/TASKS.md`](history/TASKS.md).

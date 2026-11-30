@@ -65,7 +65,9 @@ final class Interpreter: ObservableObject {
         machineCopy = defaults.dictionary(forKey: Self.copyKey) as? [String: [String: String]] ?? [:]
         router = EarRouter(audio: audio)
         local = LocalEngine(translator: translator)
+        #if DEBUG
         local.ignoreEchoGuard = ProcessInfo.processInfo.arguments.contains("-noEchoGuard")
+        #endif
         local.pushToTalk = pushToTalk
         router.onPlaying = { [weak self] listener in self?.playingTo = listener }
         local.onEvent = { [weak self] event in self?.handle(event) }
@@ -186,6 +188,7 @@ final class Interpreter: ObservableObject {
     }
     func swapEars() { hostEar = hostEar.other }
 
+    #if DEBUG
     /// Tests only: presses and releases the talk buttons on a schedule while a clip plays.
     func runPushToTalkScript(_ script: String) async {
         let holds = script.split(separator: ",").compactMap { item -> (Role, Double, Double)? in
@@ -202,6 +205,7 @@ final class Interpreter: ObservableObject {
             await wait(until: end); talk(role, pressed: false)
         }
     }
+    #endif
 
     // MARK: Engine events → captions
 

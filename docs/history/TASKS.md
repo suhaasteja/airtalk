@@ -1,4 +1,6 @@
-# AirPods Live Translate — Task List
+# AirTalk build log (originally "AirPods Live Translate")
+
+> Kept for history; current plans are in [ROADMAP.md](../../ROADMAP.md).
 
 Goal: iPhone app that translates EN ↔ pt-BR live, fully on-device. One AirPod each; iPhone mic listens;
 captions on screen; translated speech panned to the listener's ear.

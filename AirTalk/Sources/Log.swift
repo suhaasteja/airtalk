@@ -1,12 +1,10 @@
 import Foundation
 import os
 
-/// App logging: Apple's unified log (cheap, viewable in Console.app) plus a small rolling file in the
-/// app's Documents folder so a session can be reviewed afterwards with
-/// `tools/pull_logs.sh` (no admin rights needed). The file is capped at ~2 MB.
-///
-/// Note: this debug build logs conversation text so problems can be diagnosed. It stays on the phone
-/// unless you pull it.
+/// App logging. Debug builds write everything, conversation text included, to Apple's unified log
+/// (viewable in Console.app) and to a small rolling file in the app's Documents folder, so a session
+/// can be reviewed afterwards with `tools/pull_logs.sh`; the file is capped at ~2 MB and stays on the
+/// phone unless pulled. Release builds keep no file and mark messages private in the unified log.
 enum Log {
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "AirTalk", category: "app")
     private static let queue = DispatchQueue(label: "airtalk.log")
@@ -21,12 +19,14 @@ enum Log {
     }()
 
     static func info(_ category: String, _ message: String) {
-        logger.notice("[\(category, privacy: .public)] \(message, privacy: .public)")
         #if DEBUG
+        logger.notice("[\(category, privacy: .public)] \(message, privacy: .public)")
         print("[\(category)] \(message)")
-        #endif
         let line = "\(stamp.string(from: Date())) [\(category)] \(message)\n"
         queue.async { append(line) }
+        #else
+        logger.notice("[\(category, privacy: .public)] \(message, privacy: .private)")
+        #endif
     }
 
     /// Marks the start of a session in the file.
