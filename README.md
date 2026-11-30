@@ -2,7 +2,7 @@
 
 > One AirPod each, one conversation.
 
-<p align="center"><img src="docs/media/airtalk-demo.svg" alt="Animated illustration: one person says a sentence in English, the other hears it in Portuguese in their own AirPod, and the reply comes back in English" width="100%"></p>
+<p align="center"><img src="docs/media/airtalk-demo.svg" alt="Animated illustration: an English speaker talks with a Portuguese-speaking landlord, an Italian cook and a Japanese delegate; each person hears the other in their own language, in their own AirPod" width="100%"></p>
 
 ## Why
 
