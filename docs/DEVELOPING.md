@@ -1,6 +1,6 @@
 # Developing AirTalk
 
-Technical notes for people who want to build, test or change AirTalk. For what the app is and why it exists, see the [README](../README.md).
+Technical notes for people who want to build, test or change AirTalk. The design is explained in [ARCHITECTURE.md](ARCHITECTURE.md). For what the app is and why it exists, see the [README](../README.md).
 
 ## How it works
 

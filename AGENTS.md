@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents working on AirTalk: an iOS 26 app that lets two people who speak different languages share one pair of AirPods, each hearing the other translated in their own ear. Everything runs on the iPhone (Apple Speech, Translation and voices); there is no server.
 
-Read [README.md](README.md) for what the app does and [docs/DEVELOPING.md](docs/DEVELOPING.md) for how it works.
+Read [README.md](README.md) for what the app does, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works, and [docs/DEVELOPING.md](docs/DEVELOPING.md) for setup details and test findings.
 
 ## Setting the app up for a person
 
@@ -34,7 +34,7 @@ Follow these steps in order. Steps marked **(person)** need the human: ask them,
    Alternatively, the person can open `AirTalk/AirTalk.xcodeproj`, choose their iPhone and press Run.
 7. **(person) On the iPhone:**
    - With a free Apple ID, trust the developer once: `Settings › General › VPN & Device Management`.
-   - Open AirTalk, allow **Microphone** and **Speech Recognition**.
+   - Open AirTalk and allow the **Microphone** (the only permission it asks for).
    - Open **⋯ › Languages**, pick the two languages, and tap **Download what's missing** (needs internet once; it can take a few minutes). Tapping Start with models missing opens the same screen.
    - Give one AirPod to the other person, put the phone between them and tap **Start**.
 8. **Tell the person:** apps signed with a free Apple ID stop opening after 7 days; reinstall with step 5–6 to renew.

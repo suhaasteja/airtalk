@@ -2,7 +2,7 @@ import AirTalkCore
 import Translation
 
 /// Apple's on-device translation for a language pair, one cached session per direction.
-/// Used by LocalEngine and by the fix actions (edit & resend, wrong-language swap) in any mode.
+/// Used by LocalEngine and by the fix actions (edit & resend, wrong-language swap).
 @MainActor
 final class OnDeviceTranslator {
     private var sessions: [Role: TranslationSession] = [:]
