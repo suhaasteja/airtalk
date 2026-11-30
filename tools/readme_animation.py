@@ -196,7 +196,7 @@ def build() -> str:
                + "".join(
                    f'<rect x="{x - w / 2}" y="394" width="{w}" height="46" rx="23" fill="#fff" stroke="#D5D9E2" stroke-width="2"/>'
                    + text(x, 424, s, 19, INK, 600)
-                   for x, w, s in ((400, 250, "100% on-device"), (640, 200, "~1 s delay"), (880, 250, "No reading needed")))
+                   for x, w, s in ((518, 250, "100% on-device"), (783, 200, "~1 s delay")))
                + text(640, 490, "iPhone · iOS 26 · Apple Speech + Translation", 19, MUTED)
                + "</g>")
 
