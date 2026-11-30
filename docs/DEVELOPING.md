@@ -34,9 +34,8 @@ Technical notes for people who want to build, test or change AirTalk. The design
 |---|---|
 | `AirTalk/` | The app (SwiftUI; code name AirTalk). `project.yml` → xcodegen → `AirTalk.xcodeproj` |
 | `Packages/AirTalkCore/` | Shared, tested logic: language vote, VAD, utterance assembly, captions, languages. Also the `local-lid` Mac tool |
-| `AudioLab/` | Research lab app used to prove the design on a real iPhone (tests T1–T11: routing, per-ear split, on-device STT/translation/TTS, language ID). Its findings are below |
 | `tools/render_scenarios.py` | Renders synthetic test conversations (`say` + mixing, reverb, noise) to `tools/stress_out/<run>/<scenario>/input.wav` + `truth.json` (gitignored) |
-| `tools/app_local_test.py`, `tools/device_lid_test.py` | Play those clips from the Mac into the iPhone mic and summarise what AirTalk / AudioLab did |
+| `tools/app_local_test.py` | Plays those clips from the Mac into the iPhone mic and summarises what AirTalk did |
 | `tools/local_lid/run.sh` | Runs the on-device language-ID pipeline on the Mac over the same clips |
 | `docs/history/` | Design notes, reviews and test reports written along the way (they describe the code as it was then) |
 | `ROADMAP.md` | What's planned next |
@@ -57,11 +56,13 @@ cd AirTalk && xcodegen generate # regenerate the project after any project.yml c
 open AirTalk.xcodeproj
 ```
 
-For signing, create `Signing.local.xcconfig` at the repo root (gitignored) containing `DEVELOPMENT_TEAM = <your team ID>` and `BUNDLE_ID_PREFIX = com.<you>.airtalk` (Apple won't sign a bundle ID another team registered). Step-by-step instructions, also usable by coding agents, are in [AGENTS.md](../AGENTS.md). Then select your iPhone and press Run. Developer Mode must be enabled on the phone. On first Start the app asks to download the speech and translation models for the chosen languages. AudioLab builds the same way from `AudioLab/`.
+For signing, create `Signing.local.xcconfig` at the repo root (gitignored) containing `DEVELOPMENT_TEAM = <your team ID>` and `BUNDLE_ID_PREFIX = com.<you>.airtalk` (Apple won't sign a bundle ID another team registered). Step-by-step instructions, also usable by coding agents, are in [AGENTS.md](../AGENTS.md). Then select your iPhone and press Run. Developer Mode must be enabled on the phone. On first Start the app asks to download the speech and translation models for the chosen languages.
 
 Test clips for the Mac-to-iPhone tools: `python3 tools/render_scenarios.py --run-dir tools/stress_out/run1` (needs `numpy` and `pyyaml`). The device tools need `DEVICE=<identifier>` from `xcrun devicectl list devices`.
 
-## Test lab findings (AudioLab, 2026-11-28)
+## Test lab findings (2026-11-28)
+
+Measured with AudioLab, a separate test app that proved the audio design before AirTalk was built (retired 2026-11-29; it's in the git history of the development repo).
 
 - ✅ **Per-ear stereo split works**, both on its own and while recording (`.playAndRecord` + `.allowBluetoothA2DP`, with HFP off and the preferred input set to the built-in mic).
 - ❌ **The AirPods mic (HFP) sends the same mono audio to both ears.** Use the iPhone mic.

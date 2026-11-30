@@ -2,7 +2,7 @@ import AirTalkCore
 import AVFoundation
 import Speech
 
-/// Fully on-device interpreter (validated in AudioLab T11, Stages 0–2):
+/// Fully on-device interpreter (validated on device in the AudioLab T11 test, Stages 0–2):
 /// one SpeechTranscriber per language on the same mic → EnergyVAD ends each utterance →
 /// all analyzers force-finalized → UtteranceAssembler picks the language → TranslationSession →
 /// the caller speaks the result into the listener's ear only.

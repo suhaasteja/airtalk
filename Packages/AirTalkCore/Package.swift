@@ -9,7 +9,7 @@ let package = Package(
         .executable(name: "local-lid", targets: ["local-lid"]),
     ],
     targets: [
-        // Pure logic shared by the AirTalk app, AudioLab and the Mac tools: language vote, VAD, buffer helpers.
+        // Pure logic shared by the AirTalk app and the Mac tools: language vote, VAD, buffer helpers.
         .target(name: "AirTalkCore", swiftSettings: [.swiftLanguageMode(.v5)]),
         // Mac CLI: runs the on-device pipeline over recorded clips and scores it (was tools/local_lid).
         .executableTarget(name: "local-lid", dependencies: ["AirTalkCore"], swiftSettings: [.swiftLanguageMode(.v5)]),

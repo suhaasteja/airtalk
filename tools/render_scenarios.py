@@ -5,7 +5,7 @@ Reads tools/stress_scenarios.yaml, speaks each line with macOS `say` (cached in 
 them (gain, reverb, noise, background talkers) and writes, per scenario:
   <run-dir>/<scenario>/input.wav   16 kHz mono PCM16 mix
   <run-dir>/<scenario>/truth.json  line timings, languages, expected keywords
-Consumers: tools/app_local_test.py, tools/device_lid_test.py, tools/local_lid (they read tools/stress_out/run1).
+Consumers: tools/app_local_test.py, tools/local_lid (they read tools/stress_out/run1).
 Originally the harness for the removed Gemini Cloud mode (docs/history/stress-test-plan.md); it now only renders.
 
 Usage:

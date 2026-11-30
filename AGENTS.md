@@ -48,17 +48,15 @@ If the build fails with a signing error, the bundle ID prefix is usually the cau
 | Unit tests (no iPhone needed) | `swift test --package-path Packages/AirTalkCore` |
 | Regenerate the Xcode project after editing `project.yml` | `cd AirTalk && xcodegen generate` |
 | Build the app | step 5 above |
-| Build the research lab app | same, with `AudioLab` in place of `AirTalk` |
 | Render test conversations | `python3 tools/render_scenarios.py --run-dir tools/stress_out/run1` (needs `numpy`, `pyyaml`) |
 | Language-ID check on the Mac | `tools/local_lid/run.sh` |
 
-The device test tools (`tools/app_local_test.py`, `tools/device_lid_test.py`, `tools/pull_logs.sh`) need `DEVICE=<identifier>` and play audio from the Mac's speakers into the iPhone's mic. Only run them when the person has a phone connected and has agreed.
+The device test tools (`tools/app_local_test.py`, `tools/pull_logs.sh`) need `DEVICE=<identifier>` and play audio from the Mac's speakers into the iPhone's mic. Only run them when the person has a phone connected and has agreed.
 
 ## Where things live
 
 - `AirTalk/Sources/`: the app (SwiftUI). `LocalEngine` listens, decides who spoke and translates; `Interpreter` coordinates a session; `AudioIO` and `EarRouter` handle the mic and per-ear playback.
 - `Packages/AirTalkCore/`: platform-light logic with unit tests: language vote, voice-activity detection, utterance assembly, captions, languages. Put new logic here when it can be tested without a device.
-- `AudioLab/`: the research app that proved the audio design; keep it building, but new features go in `AirTalk/`.
 - `tools/`: Mac-side test tooling. `docs/history/`: past notes (they describe older code).
 
 ## Conventions

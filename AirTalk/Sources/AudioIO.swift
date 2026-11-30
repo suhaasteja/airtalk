@@ -2,7 +2,7 @@ import AirTalkCore
 import AVFoundation
 
 /// iPhone built-in mic in, AirPods (A2DP stereo) out, with each translation stream hard-panned to one ear.
-/// Verified in AudioLab: the AirPods mic (HFP) collapses output to mono, so it must stay unused.
+/// Verified on device (AudioLab test app, since retired): the AirPods mic (HFP) collapses output to mono, so it must stay unused.
 final class AudioIO {
     var onLevel: ((Float) -> Void)? { get { callbacks.value.level } set { callbacks.withLock { $0.level = newValue } } }
     /// Raw mic buffers with their level in dB. Called on the audio thread.

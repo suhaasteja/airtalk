@@ -9,7 +9,6 @@ Signing.local.xcconfig
 *.mobileprovision
 
 # ---- Build output ----
-AudioLab/build/
 AirTalk/build/
 */build/
 build/

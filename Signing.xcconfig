@@ -1,4 +1,4 @@
-// Code signing for AirTalk and AudioLab.
+// Code signing for AirTalk.
 // Put your own values in Signing.local.xcconfig (gitignored), e.g.:
 //   DEVELOPMENT_TEAM = ABCDE12345
 //   BUNDLE_ID_PREFIX = com.yourname.airtalk

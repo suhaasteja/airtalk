@@ -46,7 +46,6 @@ flowchart TB
         c3["CaptionStore · EngineEvents · AudioBuffers · Localization"]
     end
     app --> core
-    lab["AudioLab (research app)"] --> core
     cli["local-lid (Mac command-line tool)"] --> core
 ```
 
@@ -125,6 +124,5 @@ When the top two are within 0.1, the text signal decides. The winning language g
 | Unit tests: vote, speech detector, utterance assembly, captions, languages | `Packages/AirTalkCore/Tests` | macOS 26 (`swift test`) |
 | The same recognize-and-vote pipeline over recorded clips | `local-lid` (`tools/local_lid/run.sh`) | macOS 26 |
 | The app on a phone, clips played from the Mac's speakers | `tools/app_local_test.py` | iPhone, debug build |
-| Audio routing and per-ear tests | `AudioLab/` | iPhone and AirPods |
 
 The app layer (`Interpreter`, `LocalEngine`, `AudioIO`) has no unit tests yet; see [ROADMAP.md](../ROADMAP.md).

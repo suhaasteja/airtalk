@@ -45,7 +45,7 @@ public struct LanguageVote: Sendable {
         public func probability(_ language: NLLanguage) -> Double { probabilities[language] ?? 0 }
     }
 
-    /// The two-way result (kept for AudioLab and the Mac CLI).
+    /// The two-way result (kept so the tests can pin the vote to its original two-way behaviour).
     public struct Result: Sendable, Equatable {
         /// Probability the utterance is in the *second* language.
         public let pSecond: Double
