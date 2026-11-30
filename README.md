@@ -48,7 +48,7 @@ Everything happens on your iPhone. Your conversation is never sent to a server, 
 
 ## Status
 
-AirTalk is a working personal project. It isn't on the App Store yet; for now it's installed from the source code with Xcode. If you're a developer and want to try it, see [docs/DEVELOPING.md](docs/DEVELOPING.md).
+AirTalk is a working personal project. It isn't on the App Store yet; for now it's installed from the source code with Xcode. If you're a developer and want to try it, follow [AGENTS.md](AGENTS.md) (you can also hand that file to an AI coding agent and it will walk you through setup), and see [docs/DEVELOPING.md](docs/DEVELOPING.md) for how it works.
 
 ## License
 

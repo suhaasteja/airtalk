@@ -49,7 +49,7 @@ Technical notes for people who want to build, test or change AirTalk. For what t
 
 ## Setup
 
-Requirements: macOS with **Xcode 26.6** (iOS 26 SDK) and an Apple ID signed in to Xcode. No API key is needed.
+Requirements: **macOS 26** with **Xcode 26** (iOS 26 SDK; the unit tests use Apple's Speech framework, so they need a macOS 26 host) and an Apple ID signed in to Xcode (a free one works). No API key is needed. The `.xcodeproj` folders are generated from `project.yml` and not committed.
 
 ```sh
 brew install xcodegen
@@ -57,7 +57,7 @@ cd AirTalk && xcodegen generate # regenerate the project after any project.yml c
 open AirTalk.xcodeproj
 ```
 
-For signing, create `Signing.local.xcconfig` at the repo root (gitignored) containing `DEVELOPMENT_TEAM = <your team ID>`, or pick a team in Xcode. Then select your iPhone and press Run. Developer Mode must be enabled on the phone. On first Start the app asks to download the speech and translation models for the chosen languages. AudioLab builds the same way from `AudioLab/`.
+For signing, create `Signing.local.xcconfig` at the repo root (gitignored) containing `DEVELOPMENT_TEAM = <your team ID>` and `BUNDLE_ID_PREFIX = com.<you>.airtalk` (Apple won't sign a bundle ID another team registered). Step-by-step instructions, also usable by coding agents, are in [AGENTS.md](../AGENTS.md). Then select your iPhone and press Run. Developer Mode must be enabled on the phone. On first Start the app asks to download the speech and translation models for the chosen languages. AudioLab builds the same way from `AudioLab/`.
 
 Test clips for the Mac-to-iPhone tools: `python3 tools/render_scenarios.py --run-dir tools/stress_out/run1` (needs `numpy` and `pyyaml`). The device tools need `DEVICE=<identifier>` from `xcrun devicectl list devices`.
 

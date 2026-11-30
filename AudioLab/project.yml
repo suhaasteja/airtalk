@@ -1,6 +1,5 @@
 name: AudioLab
 options:
-  bundleIdPrefix: com.suhaas.airpodstranslate
   deploymentTarget:
     iOS: "26.0"
 configFiles:
@@ -22,7 +21,7 @@ targets:
       - package: AirTalkCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.suhaas.airpodstranslate.audiolab
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).audiolab
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1"

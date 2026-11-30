@@ -8,7 +8,7 @@ import os
 /// Note: this debug build logs conversation text so problems can be diagnosed. It stays on the phone
 /// unless you pull it.
 enum Log {
-    private static let logger = Logger(subsystem: "com.suhaas.airpodstranslate.live", category: "app")
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "AirTalk", category: "app")
     private static let queue = DispatchQueue(label: "airtalk.log")
     private static let maxBytes: UInt64 = 2_000_000
     private static let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]

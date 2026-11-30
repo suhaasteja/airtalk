@@ -1,6 +1,9 @@
 // Code signing for AirTalk and AudioLab.
-// Put your Apple team ID in Signing.local.xcconfig (gitignored), e.g.:
+// Put your own values in Signing.local.xcconfig (gitignored), e.g.:
 //   DEVELOPMENT_TEAM = ABCDE12345
-// Find it in Xcode › Settings › Accounts, or leave it empty and pick a team in Xcode.
+//   BUNDLE_ID_PREFIX = com.yourname.airtalk
+// Your team ID is in Xcode › Settings › Accounts (a free Apple account works). The bundle ID
+// prefix must be unique to you: Apple won't sign an ID another team already registered.
 DEVELOPMENT_TEAM =
+BUNDLE_ID_PREFIX = com.example.airtalk
 #include? "Signing.local.xcconfig"

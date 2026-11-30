@@ -8,8 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "tools" / "stress_out" / "run1"
-DEVICE = os.environ.get("DEVICE") or sys.exit("Set DEVICE to your iPhone's identifier (xcrun devicectl list devices)")
-BUNDLE = "com.suhaas.airpodstranslate.audiolab"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from devconfig import bundle_prefix, device
+DEVICE, BUNDLE = device(), bundle_prefix() + ".audiolab"
 CLIPS = sys.argv[1:] or ["s01_baseline", "s08_numbers", "s07a_pink_snr15", "s05_code_switch", "s03_interruption"]
 LINE = re.compile(r"T11 (🇧🇷|🇺🇸) ([\d.]+)–([\d.]+)s P\(pt\)=([\d.]+) \[(.*?)\] decided (\d+) ms.*?· EN: (.*) · PT: (.*)$")
 

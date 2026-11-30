@@ -9,7 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "tools" / "stress_out" / "run1"
 ARGS = sys.argv[1:]
-DEVICE = os.environ.get("DEVICE") or sys.exit("Set DEVICE to your iPhone's identifier (xcrun devicectl list devices)")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from devconfig import bundle_prefix, device
+DEVICE, BUNDLE = device(), bundle_prefix() + ".live"
 PTT = "--ptt" in ARGS   # hold the talk buttons along truth.json (first clip only)
 CLIPS = [a for a in ARGS if not a.startswith("--")] or ["s01_baseline", "s05_code_switch"]
 log_path = ROOT / "tools" / "stress_out" / "app_console.txt"
@@ -20,7 +22,7 @@ if PTT:
     lines = json.load(open(RUNS / CLIPS[0] / "truth.json"))["lines"]
     extra = ["-pttScript", ",".join(f"{'host' if l['lang'] == 'en' else 'guest'}@{max(0, l['on'] - 0.5):.1f}-{l['off'] + 0.5:.1f}" for l in lines)]
 app = subprocess.Popen(["xcrun", "devicectl", "device", "process", "launch", "--console", "--terminate-existing",
-                        "--device", DEVICE, "com.suhaas.airpodstranslate.live", "--", "-autoStart", "-noEchoGuard"] + extra,
+                        "--device", DEVICE, BUNDLE, "--", "-autoStart", "-noEchoGuard"] + extra,
                        stdout=log, stderr=subprocess.STDOUT, text=True)
 read = lambda: log_path.read_text(errors="replace")
 deadline = time.time() + 90
